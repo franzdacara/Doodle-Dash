@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useCountdown, useRole } from '../lib/hooks.js';
 import { play } from '../lib/sound.js';
 import { serverNow, useStore } from '../lib/store.js';
+import LevelBadge from './LevelBadge.jsx';
 import { InviteButton, LeaveButton, SoundToggle } from './RoomControls.jsx';
 
 function Timer() {
@@ -108,14 +109,18 @@ export default function TopBar() {
   const turnInRound = useStore((s) => s.game.turnInRound);
   const turnsInRound = useStore((s) => s.game.turnsInRound);
   const phase = useStore((s) => s.game.phase);
+  const level = useStore((s) => s.game.level);
 
   return (
     <header className="card flex items-center gap-3 px-3 py-2">
       <Timer />
-      <div className="hidden w-28 shrink-0 sm:block">
-        <div className="font-display text-lg leading-tight font-bold">
-          Round {Math.min(round, rounds)}
-          <span className="text-slate-400">/{rounds}</span>
+      <div className="hidden w-32 shrink-0 sm:block">
+        <div className="flex items-center gap-1.5 font-display text-lg leading-tight font-bold">
+          <span>
+            Round {Math.min(round, rounds)}
+            <span className="text-slate-400">/{rounds}</span>
+          </span>
+          <LevelBadge level={level} compact />
         </div>
         {phase !== 'gameEnd' && turnsInRound > 0 && (
           <div className="text-xs text-slate-500">

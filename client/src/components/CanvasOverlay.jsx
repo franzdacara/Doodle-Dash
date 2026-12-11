@@ -1,6 +1,7 @@
 import { useCountdown, useRole } from '../lib/hooks.js';
 import { chooseWord } from '../lib/socket.js';
 import { useStore } from '../lib/store.js';
+import { LEVEL_LABELS } from '../config.js';
 import Avatar from './Avatar.jsx';
 import { PencilIcon } from './Icons.jsx';
 
@@ -27,6 +28,7 @@ function Choosing() {
   const banner = game.turnInRound === 1 && (
     <div className="mb-3 rounded-full bg-amber-400 px-4 py-1 font-display text-lg font-bold text-ink">
       Round {game.round} of {game.rounds}
+      {LEVEL_LABELS[game.level] && ` · ${LEVEL_LABELS[game.level]} words`}
     </div>
   );
 

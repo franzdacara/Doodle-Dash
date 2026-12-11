@@ -10,6 +10,11 @@ export const PALETTE = [
 
 export const BRUSH_SIZES = [3, 6, 12, 20, 32];
 
+// Word difficulty setting (values match the server's settings.difficulty).
+export const DIFFICULTY_OPTIONS = ['ramp', 'mixed', 'easy', 'medium', 'hard'];
+export const DIFFICULTY_LABELS = { ramp: 'Easy → Hard', mixed: 'Mixed', easy: 'Easy only', medium: 'Medium only', hard: 'Hard only' };
+export const LEVEL_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+
 export const DRAW_TIMES = [30, 45, 60, 80, 100, 120, 150, 180, 240];
 
 export const LEADERBOARD_SIZE = 10;

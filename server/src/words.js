@@ -1,47 +1,89 @@
-// Default word pool: concrete, drawable nouns/verbs of mixed difficulty.
-export const DEFAULT_WORDS = `
-apple,banana,cherry,grapes,lemon,orange,pear,pineapple,strawberry,watermelon,
-carrot,broccoli,corn,mushroom,potato,pumpkin,tomato,onion,pepper,avocado,
-pizza,burger,hot dog,sandwich,taco,sushi,noodles,pancake,waffle,donut,
-cookie,cake,cupcake,ice cream,popcorn,cheese,bread,egg,bacon,candy,
-chocolate,lollipop,pretzel,coffee,tea,milk,juice,soup,salad,french fries,
-dog,cat,mouse,rabbit,horse,cow,pig,sheep,goat,chicken,
-duck,owl,eagle,penguin,parrot,flamingo,peacock,swan,bat,butterfly,
-bee,spider,ant,ladybug,snail,worm,frog,turtle,snake,lizard,
-crocodile,dinosaur,dragon,unicorn,elephant,giraffe,zebra,lion,tiger,monkey,
-gorilla,kangaroo,koala,panda,bear,fox,wolf,deer,camel,hippo,
-rhino,squirrel,hedgehog,raccoon,octopus,jellyfish,shark,whale,dolphin,crab,
-lobster,starfish,seahorse,fish,mermaid,robot,alien,ghost,vampire,zombie,
-wizard,pirate,ninja,knight,princess,king,queen,clown,astronaut,cowboy,
-doctor,chef,firefighter,police,farmer,teacher,artist,scientist,superhero,angel,
-house,castle,tower,bridge,lighthouse,igloo,tent,barn,church,pyramid,
-skyscraper,windmill,school,hospital,library,museum,airport,stadium,zoo,farm,
-car,bus,truck,train,bicycle,motorcycle,scooter,skateboard,airplane,helicopter,
-rocket,boat,ship,submarine,sailboat,canoe,tractor,ambulance,fire truck,taxi,
-traffic light,road,tunnel,map,compass,anchor,parachute,hot air balloon,kite,balloon,
-sun,moon,star,cloud,rain,snow,rainbow,lightning,tornado,volcano,
-mountain,island,beach,desert,forest,river,waterfall,cave,ocean,planet,
-tree,flower,rose,sunflower,cactus,leaf,palm tree,mushroom house,grass,seed,
-hat,crown,glasses,sunglasses,shirt,dress,pants,shorts,sock,shoe,
-boot,glove,scarf,tie,belt,backpack,umbrella,watch,ring,necklace,
-toothbrush,comb,mirror,towel,soap,bathtub,toilet,shower,bed,pillow,
-chair,table,sofa,lamp,clock,door,window,stairs,fence,mailbox,
-key,lock,bell,candle,fireplace,ladder,bucket,broom,vacuum,trash can,
-phone,computer,laptop,keyboard,headphones,camera,television,radio,microphone,battery,
-light bulb,magnet,telescope,microscope,calculator,printer,robot arm,satellite,drone,joystick,
-book,pencil,pen,crayon,paintbrush,scissors,ruler,eraser,envelope,stamp,
-hammer,saw,screwdriver,wrench,shovel,axe,rope,chain,nail,toolbox,
-guitar,piano,drum,violin,trumpet,flute,harp,saxophone,xylophone,accordion,
-soccer,basketball,baseball,tennis,golf,bowling,boxing,skiing,surfing,swimming,
-football,hockey,volleyball,trophy,medal,whistle,dice,chess,puzzle,yo-yo,
-teddy bear,doll,kite surfing,snowman,sandcastle,campfire,fireworks,present,birthday,party,
-heart,smile,eye,nose,ear,mouth,tooth,hand,foot,brain,
-skeleton,muscle,bone,hair,beard,mustache,tattoo,fingerprint,footprint,shadow,
-sleeping,running,jumping,dancing,singing,crying,laughing,fishing,cooking,reading,
-painting,flying,climbing,juggling,sneezing,yawning,thinking,waving,hugging,clapping,
-treasure,coin,money,wallet,gift,map pin,flag,sword,shield,bow and arrow,
-magic wand,crystal ball,potion,treasure chest,spaceship,time machine,black hole,comet,meteor,galaxy,
-`
-  .split(',')
-  .map((w) => w.trim())
-  .filter(Boolean);
+// Built-in word pool, split by how hard the word is to draw and to guess.
+//   easy   – everyday objects you can sketch in a few strokes
+//   medium – needs some detail or a second idea to get across
+//   hard   – actions, concepts, rare animals and multi-part scenes
+
+const list = (s) =>
+  s
+    .split(',')
+    .map((w) => w.trim())
+    .filter(Boolean);
+
+export const EASY_WORDS = list(`
+apple,banana,cherry,grapes,lemon,orange,pear,strawberry,watermelon,carrot,
+corn,mushroom,potato,tomato,pumpkin,pizza,burger,hot dog,sandwich,donut,
+cookie,cake,ice cream,cheese,bread,egg,candy,lollipop,milk,cup,
+spoon,fork,dog,cat,mouse,rabbit,horse,cow,pig,sheep,
+chicken,duck,bird,owl,bee,spider,ant,ladybug,butterfly,snail,
+worm,frog,turtle,snake,fish,whale,shark,crab,lion,elephant,
+giraffe,monkey,bear,house,tent,castle,car,bus,truck,train,
+bicycle,airplane,rocket,boat,ship,kite,balloon,sun,moon,star,
+cloud,rain,snow,rainbow,mountain,island,tree,flower,leaf,grass,
+cactus,hat,crown,glasses,shirt,dress,pants,sock,shoe,umbrella,
+ring,toothbrush,comb,bed,chair,table,lamp,clock,door,window,
+key,bell,candle,ladder,phone,computer,television,book,pencil,scissors,
+hammer,guitar,drum,ball,box,heart,smile,eye,nose,ear,
+mouth,hand,foot,tooth,bone,ghost,robot,snowman,gift,flag,
+sword,coin
+`);
+
+export const MEDIUM_WORDS = list(`
+pineapple,broccoli,onion,pepper,avocado,taco,sushi,noodles,pancake,waffle,
+cupcake,popcorn,bacon,chocolate,pretzel,coffee,tea,juice,soup,salad,
+french fries,goat,eagle,penguin,parrot,flamingo,peacock,swan,bat,lizard,
+crocodile,dinosaur,dragon,unicorn,zebra,tiger,gorilla,kangaroo,koala,panda,
+fox,wolf,deer,camel,hippo,rhino,squirrel,hedgehog,raccoon,octopus,
+jellyfish,dolphin,lobster,starfish,seahorse,mermaid,alien,vampire,zombie,wizard,
+pirate,ninja,knight,princess,king,queen,clown,astronaut,cowboy,doctor,
+chef,firefighter,police,farmer,teacher,superhero,angel,tower,bridge,lighthouse,
+igloo,barn,church,pyramid,skyscraper,windmill,school,hospital,airport,stadium,farm,
+zoo,road,motorcycle,scooter,skateboard,helicopter,submarine,sailboat,canoe,tractor,
+ambulance,fire truck,taxi,traffic light,tunnel,map,compass,anchor,parachute,hot air balloon,
+lightning,tornado,volcano,beach,desert,forest,river,waterfall,cave,ocean,
+planet,rose,sunflower,palm tree,seed,sunglasses,shorts,boot,glove,scarf,
+tie,belt,backpack,watch,necklace,mirror,towel,soap,bathtub,toilet,
+shower,pillow,sofa,stairs,fence,mailbox,lock,fireplace,bucket,broom,
+trash can,laptop,keyboard,headphones,camera,radio,microphone,battery,light bulb,magnet,
+pen,crayon,paintbrush,ruler,eraser,envelope,stamp,saw,screwdriver,shovel,
+axe,rope,chain,nail,piano,violin,trumpet,soccer,basketball,baseball,
+tennis,golf,bowling,football,trophy,medal,whistle,dice,puzzle,doll,
+teddy bear,present,birthday,party,sandcastle,campfire,fireworks,skeleton,beard,mustache,
+footprint,sleeping,running,jumping,dancing,singing,crying,laughing,fishing,cooking,
+reading,painting,flying,swimming,treasure,treasure chest,money,wallet,shield,bow and arrow,
+magic wand,spaceship,comet
+`);
+
+export const HARD_WORDS = list(`
+fingerprint,shadow,tattoo,muscle,brain,hair,sneezing,yawning,thinking,waving,
+hugging,clapping,juggling,climbing,hiccup,goosebumps,sunburn,sleepwalking,daydream,nightmare,
+time machine,black hole,galaxy,meteor,eclipse,constellation,aurora,earthquake,avalanche,tsunami,
+blizzard,mirage,quicksand,echo,reflection,gravity,recycling,pollution,hibernation,migration,
+crystal ball,potion,satellite,drone,joystick,telescope,microscope,periscope,stethoscope,thermometer,
+calculator,printer,robot arm,vacuum,wrench,toolbox,hourglass,pendulum,chandelier,escalator,
+vending machine,barcode,password,wi-fi,traffic jam,jet lag,harp,flute,saxophone,xylophone,
+accordion,wind chime,kite surfing,surfing,skiing,boxing,hockey,volleyball,chess,yo-yo,
+tightrope,bungee jumping,skydiving,ice skating,karate,archery,trampoline,seesaw,hammock,wheelbarrow,
+roller coaster,ferris wheel,carousel,catapult,drawbridge,treehouse,greenhouse,haunted house,library,museum,
+mushroom house,map pin,scarecrow,cobweb,cocoon,fossil,camouflage,chameleon,platypus,armadillo,
+porcupine,anteater,pelican,woodpecker,hummingbird,stingray,narwhal,piranha,artist,scientist,
+lumberjack,beekeeper,magician,ventriloquist,referee,pharaoh,mummy,gladiator,samurai,viking,
+cyclops,centaur,werewolf,phoenix
+`);
+
+export const WORDS_BY_LEVEL = Object.freeze({ easy: EASY_WORDS, medium: MEDIUM_WORDS, hard: HARD_WORDS });
+
+export const DEFAULT_WORDS = [...EASY_WORDS, ...MEDIUM_WORDS, ...HARD_WORDS];
+
+export const LEVELS = ['easy', 'medium', 'hard'];
+
+/**
+ * Word level for a round when difficulty ramps up: round 1 is always easy and
+ * (with 2+ rounds) the last round is always hard, with the rest spread evenly.
+ *   3 rounds → easy, medium, hard
+ *   5 rounds → easy, medium, medium, hard, hard
+ */
+export function levelForRound(round, rounds) {
+  if (rounds <= 1) return 'easy';
+  const r = Math.min(Math.max(round, 1), rounds);
+  return LEVELS[Math.round(((r - 1) * 2) / (rounds - 1))];
+}

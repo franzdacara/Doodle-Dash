@@ -43,6 +43,45 @@ npm start            # one process serves the app + websockets on $PORT (default
 
 `GET /health` returns `{ ok, rooms, sockets }` for load balancer checks.
 
+### Play online with ngrok
+
+[ngrok](https://ngrok.com) gives the server on your computer a public HTTPS link, so players outside your Wi-Fi can join.
+
+**One-time setup:** install ngrok from https://ngrok.com/download, create a free account, then add your authtoken (it's on the ngrok dashboard):
+
+```bash
+ngrok config add-authtoken <your-token>
+```
+
+**Option A: one server (recommended for real games).** The built app and the websockets share one port, so only one tunnel is needed.
+
+```bash
+# Terminal 1: build the client, then serve everything on :3001
+npm run build
+npm start
+
+# Terminal 2: open the tunnel
+ngrok http 3001
+```
+
+**Option B: dev mode (hot reload while you edit).** Vite already accepts ngrok hostnames (`allowedHosts` in [client/vite.config.js](client/vite.config.js)) and passes `/socket.io` on to the server, so nothing else needs configuring.
+
+```bash
+# Terminal 1: server on :3001 + Vite on :5173
+npm run dev
+
+# Terminal 2: tunnel to Vite
+ngrok http 5173
+```
+
+ngrok prints a line like `Forwarding https://xxxx.ngrok-free.app -> http://localhost:3001`. Open that URL, create a room, and share the invite link: it uses the ngrok address automatically.
+
+- On the free plan each player first sees an ngrok warning page. They click **Visit Site** once and the game loads.
+- Keep both terminals open. Closing either one ends the game for everyone, and rooms live in memory, so restarting the server ends active games.
+- With Option A, run `npm run build` again after changing client code. Option B loads slowly for remote players (Vite serves many small files through the tunnel), so use it for testing, not for a real game night.
+- The URL changes each time ngrok starts unless your ngrok account has a fixed domain.
+- Windows: if `ngrok` is not on your PATH, call the exe by its full path in PowerShell, e.g. `& "C:\ngrok\ngrok.exe" http 3001`.
+
 ### Tests
 
 ```bash
@@ -53,7 +92,7 @@ Unit tests cover guess normalisation, Levenshtein, sanitisers, the rate limiter 
 
 ## Features
 
-**Lobby & invites**: private rooms with a 6-character code (no look-alike characters) and a shareable `/r/CODE` link (uses the native share sheet on mobile). Host controls: rounds, draw time, hint count, word choices, max players, drawers per round, custom words (+ "custom words only"), kick. Custom words are only ever sent to the host. If the host leaves, the crown passes to the longest-present player.
+**Lobby & invites**: private rooms with a 6-character code (no look-alike characters) and a shareable `/r/CODE` link (uses the native share sheet on mobile). Host controls: rounds, draw time, hint count, word choices, max players, drawers per round, word difficulty, custom words (+ "custom words only"), kick. Word difficulty defaults to **Easy → Hard**: the built-in list is split into easy, medium and hard words, round 1 is always easy and the last round always hard (3 rounds = easy, medium, hard). It can also be set to one level for the whole game, or to mixed. Custom words are only ever sent to the host. If the host leaves, the crown passes to the longest-present player.
 
 **Canvas**: brush (5 sizes, 22 colours), eraser, flood fill, undo, clear (undoable), keyboard shortcuts (`B` / `E` / `F`, `Ctrl+Z`, `Delete`). Quadratic-curve smoothing, pointer events (mouse, touch, pen) with coalesced events for smooth fast strokes.
 

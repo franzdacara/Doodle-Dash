@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { DRAW_TIMES } from '../config.js';
+import { DIFFICULTY_LABELS, DIFFICULTY_OPTIONS, DRAW_TIMES } from '../config.js';
 import { useRole } from '../lib/hooks.js';
 import { kickPlayer, startGame, updateSettings } from '../lib/socket.js';
 import { useStore } from '../lib/store.js';
 import Avatar from './Avatar.jsx';
 import Chat from './Chat.jsx';
 import { CrownIcon, UsersIcon, XIcon } from './Icons.jsx';
+import LevelBadge from './LevelBadge.jsx';
 import Logo from './Logo.jsx';
 import { InviteButton, LeaveButton, SoundToggle } from './RoomControls.jsx';
 
@@ -20,20 +21,42 @@ function formatDuration(mins) {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-function Select({ label, value, options, onChange, disabled, format = (v) => v, hint }) {
+function Select({ label, value, options, onChange, disabled, format = (v) => v, parse = Number, hint, className = '' }) {
   const opts = options.includes(value) ? options : [...options, value].sort((a, b) => a - b);
   return (
-    <label className="block">
-      <span className="mb-1 block font-display text-sm font-semibold text-slate-600">{label}</span>
-      <select className="field py-2 disabled:bg-slate-50 disabled:text-slate-500" value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))}>
-        {opts.map((o) => (
-          <option key={o} value={o}>
-            {format(o)}
-          </option>
-        ))}
-      </select>
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
+    <div className={className}>
+      <label className="block">
+        <span className="mb-1 block font-display text-sm font-semibold text-slate-600">{label}</span>
+        <select className="field py-2 disabled:bg-slate-50 disabled:text-slate-500" value={value} disabled={disabled} onChange={(e) => onChange(parse(e.target.value))}>
+          {opts.map((o) => (
+            <option key={o} value={o}>
+              {format(o)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+    </div>
+  );
+}
+
+/** "Round 1 [Easy] · Round 2 [Medium] · Rounds 3–4 [Hard]" from the server's per-round level plan. */
+function LevelPlan({ plan }) {
+  const runs = [];
+  plan.forEach((level, i) => {
+    const last = runs.at(-1);
+    if (last?.level === level) last.to = i + 1;
+    else runs.push({ level, from: i + 1, to: i + 1 });
+  });
+  return (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5">
+      {runs.map((r) => (
+        <span key={r.from} className="inline-flex items-center gap-1">
+          {r.from === r.to ? `Round ${r.from}` : `Rounds ${r.from}–${r.to}`}
+          <LevelBadge level={r.level} />
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -59,6 +82,8 @@ function Settings() {
   // Rough estimate: drawing usually ends a bit early + choosing + results screen.
   const minutes = (turns * (settings.drawTime * 0.85 + 12)) / 60;
   const longGame = minutes > 45 && settings.drawersPerRound === 0;
+  // Same rule as the server: custom-only kicks in once there are enough custom words.
+  const customOnlyActive = settings.customOnly && settings.customWordCount >= settings.wordChoices;
 
   return (
     <section className="card flex flex-col p-5" aria-label="Game settings">
@@ -77,6 +102,25 @@ function Settings() {
           disabled={!isHost}
           format={(v) => (v === 0 ? 'Everyone' : v)}
           onChange={(drawersPerRound) => set({ drawersPerRound })}
+        />
+        <Select
+          className="col-span-2"
+          label="Word difficulty"
+          value={settings.difficulty}
+          options={DIFFICULTY_OPTIONS}
+          disabled={!isHost || customOnlyActive}
+          format={(v) => DIFFICULTY_LABELS[v] ?? v}
+          parse={String}
+          onChange={(difficulty) => set({ difficulty })}
+          hint={
+            customOnlyActive ? (
+              'Custom words only, so there are no difficulty levels.'
+            ) : settings.difficulty === 'mixed' ? (
+              'Words of every level, every round.'
+            ) : settings.levelPlan?.some(Boolean) ? (
+              <LevelPlan plan={settings.levelPlan} />
+            ) : null
+          }
         />
       </div>
 

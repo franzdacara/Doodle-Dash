@@ -1,6 +1,6 @@
 import { DrawingState } from './drawing.js';
 import { TokenBucket } from './RateLimiter.js';
-import { DEFAULT_WORDS } from './words.js';
+import { DEFAULT_WORDS, LEVELS, WORDS_BY_LEVEL, levelForRound } from './words.js';
 import {
   cleanText,
   isVisibleChar,
@@ -21,6 +21,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   maxPlayers: MAX_PLAYERS,
   drawersPerRound: 0, // 0 = everyone draws once per round
   wordChoices: 3,
+  // ramp = easy → medium → hard across the rounds; mixed = whole list every
+  // round; easy | medium | hard = that level for the whole game.
+  difficulty: 'ramp',
   customWords: [],
   customOnly: false,
 });
@@ -39,6 +42,7 @@ const CHAT_LIMIT = { capacity: 5, refillPerSec: 0.8, maxLen: 100, dupWindowMs: 4
 // Drawer flushes ~30 batches/s; allow headroom but stop floods.
 const DRAW_LIMIT = { capacity: 90, refillPerSec: 60 };
 
+const DIFFICULTIES = ['ramp', 'mixed', ...LEVELS];
 const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_CUSTOM_WORDS = 1_000;
 
@@ -106,7 +110,22 @@ export class Room {
 
   publicSettings() {
     const { customWords, ...rest } = this.settings;
-    return { ...rest, customWordCount: customWords.length };
+    // levelPlan lets the lobby show which round gets which word level.
+    const levelPlan = Array.from({ length: rest.rounds }, (_, i) => this.levelFor(i + 1));
+    return { ...rest, customWordCount: customWords.length, levelPlan };
+  }
+
+  /** Word level for a round: 'easy' | 'medium' | 'hard', or null for a mixed / custom-only pool. */
+  levelFor(round) {
+    const { difficulty, customOnly, customWords, wordChoices, rounds } = this.settings;
+    if (customOnly && customWords.length >= wordChoices) return null; // host's words have no level
+    if (difficulty === 'ramp') return levelForRound(round, rounds);
+    return LEVELS.includes(difficulty) ? difficulty : null;
+  }
+
+  /** Level of the round being played, for display. */
+  get level() {
+    return this.inGame ? this.levelFor(this.round) : null;
   }
 
   mask() {
@@ -120,6 +139,7 @@ export class Room {
       phase: this.phase,
       round: this.round,
       rounds: this.settings.rounds,
+      level: this.level,
       turnId: this.turnId,
       turnInRound: this.turnInRound,
       turnsInRound: this.turnsInRound,
@@ -434,6 +454,7 @@ export class Room {
     }
     if ('drawersPerRound' in patch) s.drawersPerRound = clampInt(patch.drawersPerRound, 0, MAX_PLAYERS, s.drawersPerRound);
     if ('wordChoices' in patch) s.wordChoices = clampInt(patch.wordChoices, 1, 5, s.wordChoices);
+    if ('difficulty' in patch && DIFFICULTIES.includes(patch.difficulty)) s.difficulty = patch.difficulty;
     if ('customOnly' in patch) s.customOnly = Boolean(patch.customOnly);
     if ('customWords' in patch) {
       const raw = Array.isArray(patch.customWords)
@@ -548,7 +569,8 @@ export class Room {
   wordPool() {
     const custom = this.settings.customWords;
     if (this.settings.customOnly && custom.length >= this.settings.wordChoices) return custom;
-    return [...custom, ...DEFAULT_WORDS];
+    const level = this.levelFor(this.round);
+    return [...custom, ...(level ? WORDS_BY_LEVEL[level] : DEFAULT_WORDS)];
   }
 
   pickWords(n) {
